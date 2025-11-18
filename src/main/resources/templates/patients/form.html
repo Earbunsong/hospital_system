@@ -1,4 +1,4 @@
-<th:block xmlns:th="http://www.thymeleaf.org" th:replace="fragments/layout :: layout(${patient.id} != null ? 'Edit Patient' : 'New Patient', ~{::section})">
+<th:block xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(${patient.id} != null ? 'Edit Patient' : 'New Patient', ~{::section})}">
     <section>
         <h2 th:text="${patient.id} != null ? 'Edit Patient' : 'New Patient'"></h2>
 

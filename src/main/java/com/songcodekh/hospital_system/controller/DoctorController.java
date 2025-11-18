@@ -1,66 +1,89 @@
-package com.songcodekh.hospital_system.controller;
+  package com.songcodekh.hospital_system.controller;
 
-import com.songcodekh.hospital_system.model.Doctor;
-import com.songcodekh.hospital_system.repository.DoctorRepository;
-import jakarta.validation.Valid;
+import com.songcodekh.hospital_system.model.User;
+import com.songcodekh.hospital_system.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/doctors")
+@PreAuthorize("hasRole('ADMIN')")
 public class DoctorController {
 
-    private final DoctorRepository doctorRepository;
+    private static final Logger logger = LoggerFactory.getLogger(DoctorController.class);
 
-    public DoctorController(DoctorRepository doctorRepository) {
-        this.doctorRepository = doctorRepository;
+    private final UserRepository userRepository;
+
+    public DoctorController(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
     @GetMapping
     public String list(@RequestParam(value = "specialty", required = false) String specialty, Model model) {
-        List<Doctor> doctors = (specialty == null || specialty.isBlank())
-                ? doctorRepository.findAll()
-                : doctorRepository.findBySpecialtyContainingIgnoreCase(specialty);
-        model.addAttribute("doctors", doctors);
+        logger.info("Loading doctors list with specialty filter: '{}'", specialty);
+
+        // Get all users with DOCTOR role
+        List<User> doctorUsers = userRepository.findUsersWithDoctorRole();
+        logger.info("Found {} users with DOCTOR role", doctorUsers.size());
+
+        // Log each user and their specialty
+        for (User user : doctorUsers) {
+            logger.info("User: {} has specialty: '{}'", user.getFullName(), user.getSpecialty());
+        }
+
+        // Filter by specialty if provided
+        if (specialty != null && !specialty.isBlank()) {
+            doctorUsers = doctorUsers.stream()
+                    .filter(user -> user.getSpecialty() != null)
+                    .filter(user -> user.getSpecialty().toLowerCase().contains(specialty.toLowerCase()))
+                    .collect(Collectors.toList());
+            logger.info("After filtering by specialty '{}', found {} doctors", specialty, doctorUsers.size());
+        }
+
+        model.addAttribute("doctorUsers", doctorUsers);
         model.addAttribute("specialty", specialty);
         return "doctors/list";
     }
 
-    @GetMapping("/new")
-    public String createForm(Model model) {
-        model.addAttribute("doctor", new Doctor());
-        return "doctors/form";
-    }
-
-    @PostMapping
-    public String create(@Valid @ModelAttribute Doctor doctor, BindingResult result) {
-        if (result.hasErrors()) return "doctors/form";
-        doctorRepository.save(doctor);
-        return "redirect:/doctors";
-    }
-
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        Doctor doctor = doctorRepository.findById(id).orElseThrow();
-        model.addAttribute("doctor", doctor);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+
+        logger.info("Editing doctor specialty for user: {} (current specialty: '{}')", user.getFullName(), user.getSpecialty());
+
+        model.addAttribute("user", user);
         return "doctors/form";
     }
 
     @PostMapping("/{id}")
-    public String update(@PathVariable Long id, @Valid @ModelAttribute Doctor doctor, BindingResult result) {
-        if (result.hasErrors()) return "doctors/form";
-        doctor.setId(id);
-        doctorRepository.save(doctor);
-        return "redirect:/doctors";
-    }
+    public String update(@PathVariable Long id, @RequestParam String specialty, Model model, RedirectAttributes redirectAttributes) {
+        logger.info("Updating doctor specialty for user ID: {}", id);
+        logger.info("Form data - Specialty: '{}'", specialty);
 
-    @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id) {
-        doctorRepository.deleteById(id);
+        // Get the user by ID
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+
+        logger.info("Found user: {} (ID: {})", user.getFullName(), user.getId());
+        logger.info("Current specialty: '{}'", user.getSpecialty());
+        logger.info("Setting specialty to: '{}'", specialty);
+
+        // Update the specialty directly in the User entity
+        user.setSpecialty(specialty.trim());
+        userRepository.save(user);
+
+        logger.info("Successfully updated user specialty to: '{}'", user.getSpecialty());
+
+        redirectAttributes.addFlashAttribute("successMessage", "Doctor specialty updated successfully!");
         return "redirect:/doctors";
     }
 }

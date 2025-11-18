@@ -1,7 +1,6 @@
 package com.songcodekh.hospital_system.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -18,10 +17,10 @@ public class Appointment {
     private Patient patient;
 
     @ManyToOne(optional = false)
-    private Doctor doctor;
+    @JoinColumn(name = "user_doctor_id", referencedColumnName = "id")
+    private User doctor; // Changed from Doctor to User
 
     @NotNull
-    @FutureOrPresent
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime dateTime;
 
@@ -34,7 +33,7 @@ public class Appointment {
 
     public Appointment() {}
 
-    public Appointment(Patient patient, Doctor doctor, LocalDateTime dateTime, String reason) {
+    public Appointment(Patient patient, User doctor, LocalDateTime dateTime, String reason) {
         this.patient = patient;
         this.doctor = doctor;
         this.dateTime = dateTime;
@@ -48,8 +47,8 @@ public class Appointment {
     public Patient getPatient() { return patient; }
     public void setPatient(Patient patient) { this.patient = patient; }
 
-    public Doctor getDoctor() { return doctor; }
-    public void setDoctor(Doctor doctor) { this.doctor = doctor; }
+    public User getDoctor() { return doctor; }
+    public void setDoctor(User doctor) { this.doctor = doctor; }
 
     public LocalDateTime getDateTime() { return dateTime; }
     public void setDateTime(LocalDateTime dateTime) { this.dateTime = dateTime; }

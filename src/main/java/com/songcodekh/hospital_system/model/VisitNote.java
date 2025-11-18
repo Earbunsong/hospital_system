@@ -14,7 +14,8 @@ public class VisitNote {
     private Appointment appointment;
 
     @ManyToOne(optional = false)
-    private Doctor doctor;
+    @JoinColumn(name = "user_doctor_id", referencedColumnName = "id")
+    private User doctor; // Changed from Doctor to User
 
     @NotBlank
     private String summary;
@@ -23,7 +24,7 @@ public class VisitNote {
 
     public VisitNote() {}
 
-    public VisitNote(Appointment appointment, Doctor doctor, String summary, String diagnosis) {
+    public VisitNote(Appointment appointment, User doctor, String summary, String diagnosis) {
         this.appointment = appointment;
         this.doctor = doctor;
         this.summary = summary;
@@ -36,8 +37,8 @@ public class VisitNote {
     public Appointment getAppointment() { return appointment; }
     public void setAppointment(Appointment appointment) { this.appointment = appointment; }
 
-    public Doctor getDoctor() { return doctor; }
-    public void setDoctor(Doctor doctor) { this.doctor = doctor; }
+    public User getDoctor() { return doctor; }
+    public void setDoctor(User doctor) { this.doctor = doctor; }
 
     public String getSummary() { return summary; }
     public void setSummary(String summary) { this.summary = summary; }

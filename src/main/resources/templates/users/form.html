@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Form</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: layout(title=~{'User Form'}, content=~{::content})}">
+    <th:block th:fragment="content">
+        <div class="container mt-4">
+            <h2>User Form</h2>
+            <form th:action="@{/users/save}" th:object="${user}" method="post">
+                <!-- Hidden field for user ID to differentiate between create and update -->
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" class="form-control" id="username" th:field="*{username}" required>
+                    <p th:if="${#fields.hasErrors('username')}" class="text-danger" th:errors="*{username}"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName">Full Name:</label>
+                    <input type="text" class="form-control" id="fullName" th:field="*{fullName}" required>
+                    <p th:if="${#fields.hasErrors('fullName')}" class="text-danger" th:errors="*{fullName}"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" class="form-control" id="email" th:field="*{email}" required>
+                    <p th:if="${#fields.hasErrors('email')}" class="text-danger" th:errors="*{email}"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number:</label>
+                    <input type="text" class="form-control" id="phoneNumber" th:field="*{phoneNumber}" required>
+                    <p th:if="${#fields.hasErrors('phoneNumber')}" class="text-danger" th:errors="*{phoneNumber}"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" class="form-control" id="password" th:field="*{password}"
+                           th:required="${user.id == null}"
+                           th:placeholder="${user.id == null ? 'Enter a new password' : 'Leave blank to keep current password'}">
+                    <p th:if="${#fields.hasErrors('password')}" class="text-danger" th:errors="*{password}"></p>
+                </div>
+
+                <div class="form-group">
+                    <label>Roles:</label>
+                    <div>
+                        <th:block th:each="role : ${roles}">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="roleIds" th:value="${role.id}"
+                                       th:id="${'role-' + role.id}"
+                                       th:checked="${user.roles != null and user.roles.contains(role)}">
+                                <label class="form-check-label" th:for="${'role-' + role.id}" th:text="${role.name}">Role Name</label>
+                            </div>
+                        </th:block>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save User</button>
+                <a th:href="@{/users}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </th:block>
+</div>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

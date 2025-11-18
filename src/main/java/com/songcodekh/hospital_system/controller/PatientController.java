@@ -1,8 +1,11 @@
-package com.songcodekh.hospital_system.controller;
+  package com.songcodekh.hospital_system.controller;
 
+import com.songcodekh.hospital_system.model.Appointment;
 import com.songcodekh.hospital_system.model.Patient;
+import com.songcodekh.hospital_system.repository.AppointmentRepository;
 import com.songcodekh.hospital_system.repository.PatientRepository;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -12,12 +15,15 @@ import java.util.List;
 
 @Controller
 @RequestMapping("/patients")
+@PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
 public class PatientController {
 
     private final PatientRepository patientRepository;
+    private final AppointmentRepository appointmentRepository;
 
-    public PatientController(PatientRepository patientRepository) {
+    public PatientController(PatientRepository patientRepository, AppointmentRepository appointmentRepository) {
         this.patientRepository = patientRepository;
+        this.appointmentRepository = appointmentRepository;
     }
 
     @GetMapping
@@ -62,5 +68,14 @@ public class PatientController {
     public String delete(@PathVariable Long id) {
         patientRepository.deleteById(id);
         return "redirect:/patients";
+    }
+
+    @GetMapping("/{id}/history")
+    public String viewHistory(@PathVariable Long id, Model model) {
+        Patient patient = patientRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid patient Id:" + id));
+        List<Appointment> appointments = appointmentRepository.findByPatient_Id(id);
+        model.addAttribute("patient", patient);
+        model.addAttribute("appointments", appointments);
+        return "patients/history";
     }
 }

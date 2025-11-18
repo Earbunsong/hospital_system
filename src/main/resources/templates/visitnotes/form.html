@@ -1,29 +1,116 @@
-<th:block xmlns:th="http://www.thymeleaf.org" th:replace="fragments/layout :: layout('Visit Note', ~{::section})">
+<th:block xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Visit Note', ~{::section})}">
     <section>
-        <h2>Visit Note</h2>
-        <div class="mb-3">
-            <strong>Appointment:</strong>
-            <span th:text="${#temporals.format(note.appointment.dateTime, 'yyyy-MM-dd HH:mm')}"></span>
-            | <strong>Patient:</strong> <span th:text="${note.appointment.patient.name}"></span>
-            | <strong>Doctor:</strong> <span th:text="${note.appointment.doctor.name}"></span>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 th:text="${canEdit ? 'Edit Visit Note' : 'View Visit Note'}">Visit Note</h2>
+            <div th:if="${!canEdit}" class="badge bg-warning text-dark">
+                <i class="fas fa-eye me-1"></i>View Only
+            </div>
         </div>
-        <form th:action="@{/visit-notes}" method="post" th:object="${note}" class="row g-3">
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-calendar-check me-2"></i>
+                    Appointment Details
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Date & Time:</strong>
+                        <div th:text="${#temporals.format(note.appointment.dateTime, 'yyyy-MM-dd HH:mm')}">2024-01-01 10:00</div>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Patient:</strong>
+                        <div th:text="${note.appointment.patient.name}">Patient Name</div>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Doctor:</strong>
+                        <div th:text="${note.appointment.doctor.fullName}">Doctor Name</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form (for DOCTOR and ADMIN) -->
+        <form th:if="${canEdit}" th:action="@{/visit-notes}" method="post" th:object="${note}" class="row g-3">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
             <input type="hidden" th:field="*{id}">
             <input type="hidden" th:field="*{appointment}">
             <input type="hidden" th:field="*{doctor}">
+
             <div class="col-12">
-                <label class="form-label">Summary</label>
-                <textarea th:field="*{summary}" class="form-control" rows="3" required></textarea>
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-file-medical me-2"></i>
+                            Medical Information
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Summary *</label>
+                            <textarea th:field="*{summary}" class="form-control" rows="4" required
+                                      placeholder="Enter visit summary..."></textarea>
+                            <div class="form-text">Brief summary of the patient visit</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Diagnosis</label>
+                            <textarea th:field="*{diagnosis}" class="form-control" rows="4"
+                                      placeholder="Enter diagnosis if applicable..."></textarea>
+                            <div class="form-text">Optional detailed diagnosis information</div>
+                        </div>
+                    </div>
+                </div>
             </div>
+
             <div class="col-12">
-                <label class="form-label">Diagnosis</label>
-                <textarea th:field="*{diagnosis}" class="form-control" rows="3"></textarea>
-            </div>
-            <div class="col-12">
-                <button class="btn btn-primary" type="submit">Save</button>
-                <a class="btn btn-secondary" th:href="@{/appointments}">Cancel</a>
+                <button class="btn btn-primary" type="submit">
+                    <i class="fas fa-save me-2"></i>Save Visit Note
+                </button>
+                <a class="btn btn-secondary" th:href="@{/appointments}">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
             </div>
         </form>
+
+        <!-- View Only (for STAFF) -->
+        <div th:if="${!canEdit}">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-file-medical me-2"></i>
+                        Medical Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Summary</label>
+                        <div class="border rounded p-3 bg-light">
+                            <p th:if="${note.summary != null and !note.summary.isEmpty()}"
+                               th:text="${note.summary}" class="mb-0">Visit summary</p>
+                            <p th:if="${note.summary == null or note.summary.isEmpty()}"
+                               class="text-muted mb-0 fst-italic">No summary provided</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Diagnosis</label>
+                        <div class="border rounded p-3 bg-light">
+                            <p th:if="${note.diagnosis != null and !note.diagnosis.isEmpty()}"
+                               th:text="${note.diagnosis}" class="mb-0">Diagnosis information</p>
+                            <p th:if="${note.diagnosis == null or note.diagnosis.isEmpty()}"
+                               class="text-muted mb-0 fst-italic">No diagnosis provided</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a class="btn btn-secondary" th:href="@{/appointments}">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Appointments
+                </a>
+            </div>
+        </div>
     </section>
 </th:block>

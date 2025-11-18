@@ -1,0 +1,185 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(${appointment.id} != null ? 'Edit Appointment' : 'New Appointment', ~{::section})}">
+    <section>
+        <div class="row">
+            <div class="col-12">
+                <h2 th:text="${appointment.id} != null ? 'Edit Appointment' : 'New Appointment'"></h2>
+
+                <!-- Scheduling Validation Errors -->
+                <div th:if="${schedulingErrors}" class="alert alert-danger">
+                    <h5><i class="fas fa-exclamation-triangle me-2"></i>Scheduling Conflicts Detected</h5>
+                    <ul class="mb-0">
+                        <li th:each="error : ${schedulingErrors}" th:text="${error}">Error message</li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    <!-- Appointment Form -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-edit me-2"></i>
+                                    Appointment Details
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Create Form (New Appointment) -->
+                                <form th:if="${appointment.id == null}" th:action="@{/appointments}" method="post" th:object="${appointment}" class="row g-3">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Patient *</label>
+                                        <select th:field="*{patient}" class="form-select" required>
+                                            <option value="">-- Select Patient --</option>
+                                            <option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.name}">Patient Name</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please select a patient.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Doctor *</label>
+                                        <select th:field="*{doctor}" class="form-select" required>
+                                            <option value="">-- Select Doctor --</option>
+                                            <option th:each="d : ${doctors}" th:value="${d.id}" th:text="${d.fullName + ' (' + (d.specialty ?: 'No Specialty') + ')'}">Doctor Name</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please select a doctor.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Date & Time *</label>
+                                        <input type="datetime-local" th:field="*{dateTime}" class="form-control" required>
+                                        <div class="invalid-feedback">Please select an appointment date and time.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Status</label>
+                                        <select th:field="*{status}" class="form-select">
+                                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">Status</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label">Reason *</label>
+                                        <input type="text" th:field="*{reason}" class="form-control" required>
+                                        <div class="invalid-feedback">Please provide a reason for the appointment.</div>
+                                    </div>
+
+                                    <div class="col-12 d-flex justify-content-between">
+                                        <a class="btn btn-secondary" th:href="@{/appointments}">
+                                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                                        </a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>Save Appointment
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <!-- Edit Form (Existing Appointment) -->
+                                <form th:if="${appointment.id != null}" th:action="@{|/appointments/${appointment.id}|}" method="post" th:object="${appointment}" class="row g-3">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Patient *</label>
+                                        <select th:field="*{patient}" class="form-select" required>
+                                            <option value="">-- Select Patient --</option>
+                                            <option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.name}">Patient Name</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please select a patient.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Doctor *</label>
+                                        <select th:field="*{doctor}" class="form-select" required>
+                                            <option value="">-- Select Doctor --</option>
+                                            <option th:each="d : ${doctors}" th:value="${d.id}" th:text="${d.fullName + ' (' + (d.specialty ?: 'No Specialty') + ')'}">Doctor Name</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please select a doctor.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Date & Time *</label>
+                                        <input type="datetime-local" th:field="*{dateTime}" class="form-control" required>
+                                        <div class="invalid-feedback">Please select an appointment date and time.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Status</label>
+                                        <select th:field="*{status}" class="form-select">
+                                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">Status</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label">Reason *</label>
+                                        <input type="text" th:field="*{reason}" class="form-control" required>
+                                        <div class="invalid-feedback">Please provide a reason for the appointment.</div>
+                                    </div>
+
+                                    <div class="col-12 d-flex justify-content-between">
+                                        <a class="btn btn-secondary" th:href="@{/appointments}">
+                                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                                        </a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>Update Appointment
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simple Instructions Panel -->
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Appointment Guidelines
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="text-primary">Scheduling Information</h6>
+                                <ul class="small">
+                                    <li>Select a patient from the dropdown</li>
+                                    <li>Choose the appropriate doctor for the appointment</li>
+                                    <li>Pick a suitable date and time</li>
+                                    <li>Provide a clear reason for the visit</li>
+                                    <li>Set the initial appointment status</li>
+                                </ul>
+
+                                <h6 class="text-warning mt-3">Important Notes</h6>
+                                <ul class="small">
+                                    <li>All fields marked with * are required</li>
+                                    <li>The system will check for basic scheduling conflicts</li>
+                                    <li>Past dates are not allowed</li>
+                                    <li>You can edit appointment details later if needed</li>
+                                </ul>
+
+                                <h6 class="text-info mt-3" th:if="${appointment.id != null}">Editing Mode</h6>
+                                <ul class="small" th:if="${appointment.id != null}">
+                                    <li>You are modifying an existing appointment</li>
+                                    <li>All changes will be saved immediately</li>
+                                    <li>Basic conflict checking still applies</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simple JavaScript to set minimum date for appointment -->
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set minimum date to today for all datetime inputs
+            const dateTimeInputs = document.querySelectorAll('input[type="datetime-local"]');
+            dateTimeInputs.forEach(input => {
+                const now = new Date();
+                const offset = now.getTimezoneOffset() * 60000;
+                const localISOTime = (new Date(now - offset)).toISOString().slice(0, 16);
+                input.min = localISOTime;
+            });
+        });
+        </script>
+    </section>
+</th:block>

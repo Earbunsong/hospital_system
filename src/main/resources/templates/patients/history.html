@@ -1,0 +1,44 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Patient History', ~{::section})}">
+    <section>
+        <div class="container mt-4">
+            <h2 th:text="'Appointment History for ' + ${patient.name}">Appointment History</h2>
+            <a th:href="@{/patients}" class="btn btn-secondary mb-3">Back to Patient List</a>
+
+            <div class="alert alert-info" th:if="${#lists.isEmpty(appointments)}">
+                <i class="fas fa-info-circle me-2"></i>
+                No appointments found for this patient.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(appointments)}">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Doctor</th>
+                        <th>Status</th>
+                        <th>Reason</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="appointment : ${appointments}">
+                        <td>
+                            <div th:text="${#temporals.format(appointment.dateTime, 'yyyy-MM-dd')}">Date</div>
+                            <small class="text-muted" th:text="${#temporals.format(appointment.dateTime, 'HH:mm')}">Time</small>
+                        </td>
+                        <td th:text="${appointment.doctor.fullName}">Doctor Name</td>
+                        <td>
+                            <span class="badge text-bg-secondary" th:text="${appointment.status}">Status</span>
+                        </td>
+                        <td th:text="${appointment.reason}">Reason</td>
+                        <td>
+                            <a th:href="@{/visit-notes/for-appointment/{id}(id=${appointment.id})}"
+                               class="btn btn-sm btn-outline-primary">Visit Notes</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</th:block>
